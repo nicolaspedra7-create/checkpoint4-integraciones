@@ -1,0 +1,450 @@
+{
+  "name": "Manager M4 - Integraciones",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -560,
+        512
+      ],
+      "id": "ea50aaa4-025d-411c-bf7e-4cdc0cae20ff",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FZapvHNW6x6GyyyV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CSA2B1PTP",
+          "mode": "list",
+          "cachedResultName": "general"
+        },
+        "text": "=Nuevo mail de {{ $json.remitente }}\nAsunto: {{ $json.asunto }}\nEstado: {{ $json.estado }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1104,
+        576
+      ],
+      "id": "f835fa6e-6fa2-40bf-a6ef-dc9cb62c5e2b",
+      "name": "Send a message",
+      "webhookId": "79b3feec-fad9-48f7-9fbe-b5aaeafccc25",
+      "executeOnce": false,
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "HTnzHyeTIEoRYaNf",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4d5f7fe0-f38a-4be2-9f54-be1c951ebe0a",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "Auto-reply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "dfcc292e-d57f-4e12-9ed6-996b9e103d09",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "Out of office",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "464076ae-a448-44e1-b3df-c77efe7bc2e1",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "Undeliverable",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "8ecced61-c588-455d-865d-433b9d0db8fa",
+              "leftValue": "={{ $json.From }}",
+              "rightValue": "no-reply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "7c5729f8-4438-4d69-9cee-8137c68bc955",
+              "leftValue": "={{ $json.From }}",
+              "rightValue": "noreply",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -336,
+        512
+      ],
+      "id": "1bad0cd3-ed55-4f3b-b7c1-22c72f358548",
+      "name": "¿Es auto-respuesta?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        336
+      ],
+      "id": "94ce205c-e413-4344-8d62-968df3ac5bdb",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "77d37d1f-c678-4b0d-8986-b8ac49b1a08c",
+              "name": "=remitente_email",
+              "value": "={{ ($json.From.match(/<([^>]+)>/) || [null, $json.From])[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "346e3c39-766c-4eb6-9f73-f1b18623281b",
+              "name": "asunto",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "dff5056c-6647-4120-8c57-62b29b3bb6cf",
+              "name": "texto",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        592
+      ],
+      "id": "4dfb30e4-1c83-4d95-ac04-650fe5b197d0",
+      "name": "Datos del mail"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "search",
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "value": "={{ $json.remitente_email }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        592
+      ],
+      "id": "4d75c9ea-1a96-47d4-8b58-a43fa997d1c7",
+      "name": "Buscar contacto",
+      "alwaysOutputData": true,
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "Ump0bPac28d0Uv3v",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "98959ca3-0c7d-478d-99fc-d0eda36bbc50",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        592
+      ],
+      "id": "59ae7acc-1505-42a4-8056-ca7ff7683012",
+      "name": "¿Contacto existe?"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $('Datos del mail').item.json.remitente_email }}",
+        "additionalFields": {
+          "lastName": "Contacto desde mail"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        688
+      ],
+      "id": "c729a315-1b31-4bc4-a624-f68168ebfdb6",
+      "name": "Crear contacto",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "Ump0bPac28d0Uv3v",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('Datos del mail').item.json.asunto }}",
+        "message": "Hola, gracias por escribirnos. Recibimos tu consulta y te respondemos a la brevedad.",
+        "options": {
+          "sendTo": "={{ $('Datos del mail').item.json.remitente_email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        576
+      ],
+      "id": "86cb5296-3cd1-43d7-96df-8e409e0bf024",
+      "name": "Crear borrador",
+      "webhookId": "2a393f6f-23c5-4c21-8c50-46233d4f29e9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FZapvHNW6x6GyyyV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "74a09d41-3502-458f-a095-d5cb4e9ad630",
+              "name": "remitente",
+              "value": "={{ $('Datos del mail').item.json.remitente_email }}",
+              "type": "string"
+            },
+            {
+              "id": "6ae63dd8-cb9d-4f2c-898d-79ef3363083a",
+              "name": "asunto",
+              "value": "={{ $('Datos del mail').item.json.asunto }}",
+              "type": "string"
+            },
+            {
+              "id": "f022d189-9c8b-4500-9b08-b3f02ef6f4ca",
+              "name": "estado",
+              "value": "Borrador creado, pendiente de revisión",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        944,
+        576
+      ],
+      "id": "9adcf1a7-9059-4eee-ba2b-8e537159a033",
+      "name": "Preparar Slack"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "¿Es auto-respuesta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es auto-respuesta?": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Datos del mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del mail": {
+      "main": [
+        [
+          {
+            "node": "Buscar contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar contacto": {
+      "main": [
+        [
+          {
+            "node": "¿Contacto existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Contacto existe?": {
+      "main": [
+        [
+          {
+            "node": "Crear borrador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear contacto": {
+      "main": [
+        [
+          {
+            "node": "Crear borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear borrador": {
+      "main": [
+        [
+          {
+            "node": "Preparar Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Slack": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "85afcde1-edf9-4406-9670-16d0064b81cb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "652a8930c0fbd995b2df8c9ccff0212037c40de4389d54919d0438858f2774d4"
+  },
+  "nodeGroups": [],
+  "id": "zr7kldUvcAzriBB4",
+  "tags": []
+}
