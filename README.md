@@ -18,7 +18,6 @@ Las tres conexiones usan OAuth2:
 ![Credentials](credenciales.png)
 
 ## Permisos (mínimo privilegio)
-## Permisos (mínimo privilegio)
 - Slack: conexión OAuth2 gestionada por n8n Cloud. El workflow usa únicamente la operación "Send a message" (publicar en un canal), sin leer ni modificar otros datos del workspace.
 - HubSpot: conexión OAuth2. El workflow solo busca contactos por email y crea uno si no existe (lectura y escritura de contactos), sin acceder a otros objetos del CRM.
 - Gmail: conexión OAuth2. n8n usa un scope amplio de Gmail que no se puede reducir desde la plataforma. El workflow solo lee mails y crea borradores, nunca envía.
