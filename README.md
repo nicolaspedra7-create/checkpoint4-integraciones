@@ -14,8 +14,8 @@ Workflow que recibe mails en Gmail y los procesa contra HubSpot (CRM), Gmail (bo
 
 ## Credenciales
 Las tres conexiones usan OAuth2:
+<img width="1073" height="349" alt="credenciales png" src="https://github.com/user-attachments/assets/6f93acc9-0d07-498b-a813-eae6cf6f7fd0" />
 
-![Credentials](credenciales.png)
 
 ## Permisos (mínimo privilegio)
 - Slack: conexión OAuth2 gestionada por n8n Cloud. El workflow usa únicamente la operación "Send a message" (publicar en un canal), sin leer ni modificar otros datos del workspace.
